@@ -1,0 +1,5 @@
+﻿*.class
+*.txt
+!sample_data/validate.txt
+.vscode/
+.idea/
