@@ -358,27 +358,492 @@ public class CollegeManagementSystem {
     // =====================================================================
 
     static void adminlogin() {
-        System.out.println("[TODO Day 2: adminlogin]");
+        // System.out.println("[TODO Day 2: adminlogin]");
+
+        try{
+            Scanner fp = new Scanner(new File("validate.txt"));
+            String adminId = fp.next();
+            String adminPassword = fp.next();
+            fp.close();
+
+            System.out.print("Enter Admin Id: ");
+            String enteredId = readWord();
+            System.out.print("Enter Password: ");
+            String enteredPassword  = readWord();
+
+            if(enteredId.equals(adminId) && enteredPassword.equals(adminPassword)){
+                helloadmin(adminId);
+            }
+            else{
+                System.out.println("Invalid credentials.");
+            }
+            
+        } catch (FileNotFoundException e) {
+            System.out.println("There is no admin. Contact the software developers.");
+        } catch (NoSuchElementException e) {
+            System.out.println("There is no admin. Contact the software developers.");
+        }
     }
 
     static void helloadmin(String adminname) {
-        System.out.println("[TODO Day 2: helloadmin]");
+        int choice;
+        do {
+            System.out.println();
+            System.out.println("----------WELCOME " + adminname + "----------");
+            System.out.println("\t1. Student management");
+            System.out.println("\t2. Staff management");
+            System.out.println("\t3. Fee management");
+            System.out.println("\t4. Marks Details");
+            System.out.println("\t5. Logout");
+            System.out.print("Enter your choice: ");
+            choice = readNumber();
+            switch (choice) {
+                case 1:
+                    studentmanagement();
+                    break;
+                case 2:
+                    staffmanagement();
+                    break;
+                case 3:
+                    feemanagement();
+                    break;
+                case 4:
+                    marksdetails();
+                    break;
+                case 5:
+                    System.out.println("Logged out.");
+                    break;
+                default:
+                    System.out.println("Invalid choice. Please try again.");
+            }
+        } while (choice != 5);
     }
 
     // =====================================================================
     // [DAY 2]             ADMIN — STUDENT MANAGEMENT
     // =====================================================================
 
-    static void studentmanagement() { /* Day 2 */ }
-    static void addstudent() { /* Day 2 */ }
-    static void modifydata() { /* Day 2 */ }
-    static void deletestudent() { /* Day 2 */ }
-    static void saveandexit() { /* Day 2 */ }
-    static void updaterecords() { /* Day 2 */ }
-    static void displaystudentdetails() { /* Day 2 */ }
-    static void searchstudent() { /* Day 2 */ }
-    static void display_node(Node key) { /* Day 2 */ }
+    static void studentmanagement() {
+        if (stu_loadstatus == 0) {
+            loadstudentLL();
+            stu_loadstatus = 1;
+        }
+        if (pay_loadstatus == 0) {
+            loadpaymentLL();
+            pay_loadstatus = 1;
+        }
+        if (ids_loadstatus == 0) {
+            loadidll();
+            ids_loadstatus = 1;
+        }
 
+        int choice;
+        do {
+            System.out.println();
+            System.out.println("----------STUDENT MANAGEMENT----------");
+            System.out.println("\t1. ADD STUDENT");
+            System.out.println("\t2. MODIFY STUDENT DATA");
+            System.out.println("\t3. DELETE STUDENT DATA");
+            System.out.println("\t4. DISPLAY EXISTING DATA");
+            System.out.println("\t5. SEARCH EXISTING DATA");
+            System.out.println("\t6. SAVE AND EXIT");
+            System.out.println("\t7. EXIT");
+            System.out.print("Enter your choice: ");
+            choice = readNumber();
+            switch (choice) {
+                case 1:
+                    addstudent();
+                    break;
+                case 2:
+                    modifydata();
+                    break;
+                case 3:
+                    deletestudent();
+                    break;
+                case 4:
+                    displaystudentdetails();
+                    break;
+                case 5:
+                    searchstudent();
+                    break;
+                case 6:
+                    saveandexit();
+                    break;
+                case 7:
+                    if (modifyflag == 1) {
+                        System.out.print("There are unsaved changes. Save them before leaving? y/n ");
+                        String answer = readText();
+                        if (answer.equalsIgnoreCase("y")) {
+                            saveandexit();
+                        }
+                    }
+                    break;
+                default:
+                    System.out.println("Invalid choice. Please try again.");
+            }
+        } while (choice != 6 && choice != 7);
+    }
+    static void addstudent() {
+        Node newnode = new Node();
+        Payment initialisefee = new Payment();
+        StudentIds newstudent = new StudentIds();
+
+        System.out.print("Enter name: ");
+        newnode.name = readWord();
+        while (check(1, newnode.name) == 1) {
+            System.out.print("Invalid name (letters only, no spaces). Enter name again: ");
+            newnode.name = readWord();
+        }
+
+        System.out.print("Enter ID: ");
+        newnode.id = readWord();
+        while (newnode.id.length() == 0 || check(3, newnode.id) == 1) {
+            System.out.print("ID is empty or already exists. Enter ID again: ");
+            newnode.id = readWord();
+        }
+
+        System.out.print("Enter Branch: ");
+        newnode.branch = readWord();
+
+        System.out.print("Enter Password: ");
+        newnode.pass = readWord();
+
+        System.out.print("Enter Contact: ");
+        newnode.contact = readWord();
+        while (check(2, newnode.contact) == 1) {
+            System.out.print("Invalid contact (digits only). Enter contact again: ");
+            newnode.contact = readWord();
+        }
+
+        System.out.print("Enter year: ");
+        newnode.year = readNumber();
+
+        // store the student in the node list
+        appendstudent(newnode);
+        studentrecordnumber++;
+
+        // store the student id in the studentids list
+        newstudent.studentid = newnode.id;
+        appendid(newstudent);
+
+        // give the student the default (full) fees, with transaction id 0
+        initialisefee.studentid = newnode.id;
+        initialisefee.busfees = 20000;
+        initialisefee.libraryfees = 5000;
+        initialisefee.labfees = 10000;
+        initialisefee.examfees = 1000;
+        initialisefee.datetime = getcurrentdatetime();
+        initialisefee.transid = 0;
+        appendpayment(initialisefee);
+        paymentrecordnumber++;
+
+        modifyflag = 1;
+        System.out.println("Student added (choose SAVE AND EXIT to store it in the file).");
+    }
+    static void modifydata() {
+        Node key = first;
+        System.out.print("Enter student id: ");
+        String studentid = readWord();
+
+        while (key != null && !key.id.equals(studentid)) {
+            key = key.next;
+        }
+        if (key == null) {
+            System.out.println("No student with ID " + studentid + " exists.");
+            return;
+        }
+
+        while (true) {
+            System.out.println("Current Data:");
+            System.out.println(" " + key.name + " " + key.id + " " + key.branch + " "
+                    + key.pass + " " + key.contact + " " + key.year);
+            System.out.print("Do you want to modify the above data:y/n ");
+            String answer = readText();
+            if (!answer.equalsIgnoreCase("y")) {
+                break;
+            }
+
+            System.out.println("Update:");
+            System.out.println(" 1.Name  2.ID  3.Branch  4.Password  5.Contact number  6.Year");
+            System.out.print("Enter your choice: ");
+            int choice = readNumber();
+
+            if (choice == 1) {
+                System.out.print("Enter new name: ");
+                String newname = readWord();
+                if (check(1, newname) == 1) {
+                    System.out.println("Invalid name (letters only, no spaces). Not changed.");
+                } else {
+                    key.name = newname;
+                    modifyflag = 1;
+                }
+            } else if (choice == 2) {
+                System.out.print("Enter new ID: ");
+                String newid = readWord();
+                if (newid.length() == 0 || check(3, newid) == 1) {
+                    System.out.println("ID is empty or already exists. Not changed.");
+                } else {
+                    // the same id is also used in the payments list and the studentids list
+                    Payment pay = head;
+                    while (pay != null) {
+                        if (pay.studentid.equals(key.id)) {
+                            pay.studentid = newid;
+                        }
+                        pay = pay.next1;
+                    }
+                    StudentIds idnode = top;
+                    while (idnode != null) {
+                        if (idnode.studentid.equals(key.id)) {
+                            idnode.studentid = newid;
+                        }
+                        idnode = idnode.nextstu;
+                    }
+                    key.id = newid;
+                    modifyflag = 1;
+                }
+            } else if (choice == 3) {
+                System.out.print("Enter new branch: ");
+                key.branch = readWord();
+                modifyflag = 1;
+            } else if (choice == 4) {
+                System.out.print("Enter new password: ");
+                key.pass = readWord();
+                modifyflag = 1;
+            } else if (choice == 5) {
+                System.out.print("Enter new contact number: ");
+                String newcontact = readWord();
+                if (check(2, newcontact) == 1) {
+                    System.out.println("Invalid contact (digits only). Not changed.");
+                } else {
+                    key.contact = newcontact;
+                    modifyflag = 1;
+                }
+            } else if (choice == 6) {
+                System.out.print("Enter new year: ");
+                key.year = readNumber();
+                modifyflag = 1;
+            } else {
+                System.out.println("Invalid choice.");
+            }
+        }
+    }   
+    static void deletestudent() {
+        Node key = first;
+        Node prev = null;
+
+        System.out.print("Delete Record of\nStudent ID: ");
+        String studentid = readWord();
+
+        while (key != null && !key.id.equals(studentid)) {
+            prev = key;
+            key = key.next;
+        }
+        if (key == null) {
+            System.out.println("No student with ID " + studentid + " exists.");
+            return;
+        }
+
+        if (key == first) {
+            first = first.next;
+            if (first == null) {
+                last = null;
+            }
+        } else {
+            prev.next = key.next;
+            if (key == last) {
+                last = prev;
+            }
+        }
+        studentrecordnumber--;
+
+        // remove the student's fee records from the payments list
+        Payment pay = head;
+        Payment prevpay = null;
+        while (pay != null) {
+            if (pay.studentid.equals(studentid)) {
+                if (prevpay == null) {
+                    head = pay.next1;
+                } else {
+                    prevpay.next1 = pay.next1;
+                }
+                if (pay == tail) {
+                    tail = prevpay;
+                }
+                paymentrecordnumber--;
+            } else {
+                prevpay = pay;
+            }
+            pay = pay.next1;
+        }
+
+        // remove the student's id from the studentids list
+        StudentIds idnode = top;
+        StudentIds previd = null;
+        while (idnode != null && !idnode.studentid.equals(studentid)) {
+            previd = idnode;
+            idnode = idnode.nextstu;
+        }
+        if (idnode != null) {
+            if (previd == null) {
+                top = top.nextstu;
+                if (top == null) {
+                    bottom = null;
+                }
+            } else {
+                previd.nextstu = idnode.nextstu;
+                if (idnode == bottom) {
+                    bottom = previd;
+                }
+            }
+        }
+
+        modifyflag = 1;
+        System.out.println("Student deleted (choose SAVE AND EXIT to update the file).");
+    }
+
+    static void saveandexit() {
+        updaterecords();
+        try {
+            PrintWriter paymentsfile = new PrintWriter(new FileWriter("payments.txt"));
+            Payment pays = head;
+            while (pays != null) {
+                paymentsfile.println(paymentline(pays));
+                pays = pays.next1;
+            }
+            paymentsfile.close();
+
+            PrintWriter detailsfile = new PrintWriter(new FileWriter("details.txt"));
+            Node temp = first;
+            while (temp != null) {
+                detailsfile.println(temp.name + " " + temp.id + " " + temp.branch + " "
+                        + temp.pass + " " + temp.contact + " " + temp.year);
+                temp = temp.next;
+            }
+            detailsfile.close();
+
+            PrintWriter idsfile = new PrintWriter(new FileWriter("studentids.txt"));
+            StudentIds idnode = top;
+            while (idnode != null) {
+                idsfile.println(idnode.studentid);
+                idnode = idnode.nextstu;
+            }
+            idsfile.close();
+
+            modifyflag = 0;
+            System.out.println("All data saved successfully.");
+        } catch (IOException e) {
+            System.out.println("Error while saving the files: " + e.getMessage());
+        }
+    }    static void updaterecords() {
+        try {
+            PrintWriter fp = new PrintWriter(new FileWriter("recordcount.txt"));
+            fp.println(studentrecordnumber + " " + paymentrecordnumber + " " + trans);
+            fp.close();
+        } catch (IOException e) {
+            System.out.println("Error while writing recordcount.txt: " + e.getMessage());
+        }
+    }      static void displaystudentdetails() {
+        Node temp = first;
+        Payment pays = head;
+
+        System.out.println("CURRENT DATA");
+        System.out.println("Student Data");
+        if (temp == null) {
+            System.out.println("No students.");
+        }
+        while (temp != null) {
+            System.out.println("Name: " + temp.name + " ID: " + temp.id + " Branch: " + temp.branch
+                    + " Password: " + temp.pass + " Contact: " + temp.contact + " Year: " + temp.year);
+            temp = temp.next;
+        }
+
+        System.out.println();
+        System.out.println("Payment data:");
+        if (pays == null) {
+            System.out.println("No payments.");
+        }
+        while (pays != null) {
+            System.out.println("ID: " + pays.studentid + " Bus: " + pays.busfees
+                    + " Library: " + pays.libraryfees + " Lab: " + pays.labfees
+                    + " Exam: " + pays.examfees + " DateTime: " + pays.datetime
+                    + " TransID: " + pays.transid);
+            pays = pays.next1;
+        }
+        System.out.println();
+        pressEnterToContinue();
+    }
+    static void searchstudent() {
+        Node key = null;
+        int found = 0;
+
+        System.out.println("How do you want to perform search:");
+        System.out.println("1.Branchwise");
+        System.out.println("2.Year wise");
+        System.out.println("3.Branch & Year wise");
+        System.out.println("4.RollNo wise");
+        System.out.print("Enter your choice: ");
+        int choice = readNumber();
+
+        if (choice == 1) {
+            key = first;
+            System.out.print("Enter student branch: ");
+            String branch = readWord();
+            while (key != null) {
+                if (key.branch.equalsIgnoreCase(branch)) {
+                    display_node(key);
+                    found++;
+                }
+                key = key.next;
+            }
+        } else if (choice == 2) {
+            key = first;
+            System.out.print("Enter the year: ");
+            int year = readNumber();
+            while (key != null) {
+                if (key.year == year) {
+                    display_node(key);
+                    found++;
+                }
+                key = key.next;
+            }
+        } else if (choice == 3) {
+            key = first;
+            System.out.print("Enter branch: ");
+            String branch = readWord();
+            System.out.print("Enter year: ");
+            int year = readNumber();
+            while (key != null) {
+                if (key.year == year && key.branch.equalsIgnoreCase(branch)) {
+                    display_node(key);
+                    found++;
+                }
+                key = key.next;
+            }
+        } else if (choice == 4) {
+            key = first;
+            System.out.print("Enter student ID: ");
+            String studentid = readWord();
+            while (key != null) {
+                if (key.id.equals(studentid)) {
+                    display_node(key);
+                    found++;
+                }
+                key = key.next;
+            }
+        } else {
+            System.out.println("Invalid choice.");
+            return;
+        }
+
+        if (found == 0) {
+            System.out.println("No matching student found.");
+        }
+        pressEnterToContinue();
+    }
+    static void display_node(Node key) {
+        System.out.println("Name: " + key.name + "   ID: " + key.id + "   Branch: " + key.branch
+                + "   Year: " + key.year + "   Contact: " + key.contact);
+    }
     // =====================================================================
     // [DAY 2]               ADMIN — FEE MANAGEMENT
     // =====================================================================
