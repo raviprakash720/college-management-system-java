@@ -848,13 +848,237 @@ public class CollegeManagementSystem {
     // [DAY 2]               ADMIN — FEE MANAGEMENT
     // =====================================================================
 
-    static void feemanagement() { /* Day 2 */ }
-    static void display_payment(Payment key) { /* Day 2 */ }
-    static void makepayment() { /* Day 2 */ }
-    static void viewhistory() { /* Day 2 */ }
-    static void displaydues(String studentid) { /* Day 2 */ }
-    static void displayalldues() { /* Day 2 */ }
+    static void feemanagement() {
+        if (pay_loadstatus == 0) {
+            loadpaymentLL();
+            pay_loadstatus = 1;
+        }
 
+        int choice;
+        do {
+            System.out.println();
+            System.out.println("----------FEE MANAGEMENT----------");
+            System.out.println("\t1. Make Payment");
+            System.out.println("\t2. View Payment History");
+            System.out.println("\t3. Display Dues");
+            System.out.println("\t4. Display All Dues");
+            System.out.println("\t5. Exit");
+            System.out.print("Enter your choice: ");
+            choice = readNumber();
+            switch (choice) {
+                case 1:
+                    makepayment();
+                    break;
+                case 2:
+                    viewhistory();
+                    break;
+                case 3:
+                    System.out.print("Enter student ID: ");
+                    String studentid = readWord();
+                    displaydues(studentid);
+                    pressEnterToContinue();
+                    break;
+                case 4:
+                    displayalldues();
+                    pressEnterToContinue();
+                    break;
+                case 5:
+                    break;
+                default:
+                    System.out.println("Invalid choice. Please try again.");
+            }
+        } while (choice != 5);
+    }
+    
+    static void display_payment(Payment key) {
+        System.out.println("ID: " + key.studentid + " BusFees:" + key.busfees
+                + " LibraryFees:" + key.libraryfees + " LabFees:" + key.labfees
+                + " ExamFees:" + key.examfees);
+        System.out.println(" Made on:" + key.datetime + "  TransactionID:" + key.transid);
+    }
+    
+    static void makepayment() {
+        System.out.print("Enter student ID: ");
+        String studentid = readWord();
+
+        Payment key = head;
+        Payment p2 = null;      // last payment record of this student
+        while (key != null) {
+            if (key.studentid.equals(studentid)) {
+                p2 = key;
+            }
+            key = key.next1;
+        }
+        if (p2 == null) {
+            System.out.println("No student with ID " + studentid + " exists.");
+            return;
+        }
+
+        System.out.println("Pay");
+        System.out.println("\t1.Bus Fees");
+        System.out.println("\t2.Library Fees");
+        System.out.println("\t3.Laboratory Fees");
+        System.out.println("\t4.Exam Fees");
+        System.out.print("Enter your choice: ");
+        int choice = readNumber();
+        if (choice < 1 || choice > 4) {
+            System.out.println("Invalid choice.");
+            return;
+        }
+
+        System.out.print("Enter the amount paid: ");
+        int amount = readNumber();
+
+        // new record = copy of the last record, with the paid amount subtracted
+        Payment newpay = new Payment();
+        newpay.studentid = p2.studentid;
+        newpay.busfees = p2.busfees;
+        newpay.libraryfees = p2.libraryfees;
+        newpay.labfees = p2.labfees;
+        newpay.examfees = p2.examfees;
+
+        trans++;
+        paymentrecordnumber++;
+
+        if (choice == 1) {
+            newpay.busfees = newpay.busfees - amount;
+        } else if (choice == 2) {
+            newpay.libraryfees = newpay.libraryfees - amount;
+        } else if (choice == 3) {
+            newpay.labfees = newpay.labfees - amount;
+        } else {
+            newpay.examfees = newpay.examfees - amount;
+        }
+        newpay.transid = trans;
+        newpay.datetime = getcurrentdatetime();
+
+        appendpayment(newpay);
+
+        // store the new record in payments.txt and update the record count file
+        try {
+            PrintWriter fp = new PrintWriter(new FileWriter("payments.txt", true));
+            fp.println(paymentline(newpay));
+            fp.close();
+        } catch (IOException e) {
+            System.out.println("Error while writing payments.txt: " + e.getMessage());
+        }
+        updaterecords();
+
+        System.out.println("Payment done. Transaction ID: " + trans);
+    }
+    
+    static void viewhistory() {
+        System.out.println("View Transaction History");
+        System.out.println("\t1. Of Student With ID:");
+        System.out.println("\t2. With Transaction ID:");
+        System.out.println("\t3. Made On Date");
+        System.out.print("Enter your choice: ");
+        int choice = readNumber();
+
+        Payment key = head;
+        int found = 0;
+
+        if (choice == 2) {
+            System.out.print("Enter transaction ID: ");
+            int transactionid = readNumber();
+            
+            while (key != null) {
+                if (key.transid == transactionid) {
+                    display_payment(key);
+                    found++;
+                }
+                key = key.next1;
+            }
+            if (found == 0) {
+                System.out.println("Transaction not found.");
+            }
+        } else if (choice == 1) {
+            System.out.print("Enter ID: ");
+            String studentid = readWord();
+            while (key != null) {
+                if (key.studentid.equals(studentid)) {
+                    display_payment(key);
+                    found++;
+                }
+                key = key.next1;
+            }
+            if (found == 0) {
+                System.out.println("Student not found.");
+            }
+        } else if (choice == 3) {
+            System.out.print("Enter month (mm): ");
+            int month = readNumber();
+            System.out.print("Enter date (dd): ");
+            int day = readNumber();
+            if (month < 1 || month > 12) {
+                System.out.println("Invalid month.");
+                return;
+            }
+            String daytext = "" + day;
+            if (day < 10) {
+                daytext = "0" + day;
+            }
+            // example: "Jun 10"
+            String entereddate = MONTH_NAMES[month - 1] + " " + daytext;
+            while (key != null) {
+                // datetime looks like "Sat Jun 10 12:06:03 2017", so letters 4 to 9 are "Jun 10"
+                String paymentdate = key.datetime.substring(4, 10);
+                if (paymentdate.equals(entereddate)) {
+                    display_payment(key);
+                    found++;
+                }
+                key = key.next1;
+            }
+            if (found == 0) {
+                System.out.println("Date not found.");
+            }
+        } else {
+            System.out.println("Invalid choice.");
+            return;
+        }
+        pressEnterToContinue();
+    }
+    
+    static void displaydues(String studentid) {
+        Payment key = head;
+        Payment lastupdated = null;
+
+        while (key != null) {
+            if (key.studentid.equals(studentid)) {
+                lastupdated = key;
+            }
+            key = key.next1;
+        }
+
+        if (lastupdated == null) {
+            System.out.println("Student " + studentid + " not found.");
+        } else if (lastupdated.busfees == 0 && lastupdated.libraryfees == 0
+                && lastupdated.labfees == 0 && lastupdated.examfees == 0) {
+            System.out.println("Student " + studentid + " has no dues.");
+        } else {
+            System.out.println("Student " + studentid + " has following dues:");
+            System.out.println("Busfees: " + lastupdated.busfees
+                    + "  Libraryfees: " + lastupdated.libraryfees
+                    + "  Labfees: " + lastupdated.labfees
+                    + "  Examfees: " + lastupdated.examfees);
+        }
+    }
+    
+    static void displayalldues() {
+        if (ids_loadstatus == 0) {
+            loadidll();
+            ids_loadstatus = 1;
+        }
+        StudentIds tempid = top;
+        if (tempid == null) {
+            System.out.println("No students found.");
+            return;
+        }
+        while (tempid != null) {
+            displaydues(tempid.studentid);
+            tempid = tempid.nextstu;
+        }
+    }
     // =====================================================================
     // [DAY 3]              ADMIN — MARKS MANAGEMENT
     // =====================================================================
