@@ -1083,11 +1083,143 @@ public class CollegeManagementSystem {
     // [DAY 3]              ADMIN — MARKS MANAGEMENT
     // =====================================================================
 
-    static void marksdetails() { /* Day 3 */ }
-    static int countbacklogs(Marks1 key1) { return 0; /* Day 3 */ }
-    static void addmarks() { /* Day 3 */ }
-    static void displaymarks() { /* Day 3 */ }
-    static void display_marks(Marks1 key1) { /* Day 3 */ }
+    static void marksdetails() {
+        System.out.println();
+        System.out.println("----------MARKS DETAILS----------");
+        System.out.println("\t1. ADD MARKS");
+        System.out.println("\t2. DISPLAY MARKS");
+        System.out.print("Enter your choice: ");
+        int choice = readNumber();
+        if (choice == 1) {
+            addmarks();
+        } else if (choice == 2) {
+            displaymarks();
+        } else {
+            System.out.println("Invalid choice.");
+        }
+    }
+    
+    static int countbacklogs(Marks1 key1) {
+        int backlogs = 0;
+        if (key1.sub_1 < 50) backlogs++;
+        if (key1.sub_2 < 50) backlogs++;
+        if (key1.sub_3 < 50) backlogs++;
+        if (key1.sub_4 < 50) backlogs++;
+        if (key1.sub_5 < 50) backlogs++;
+        if (key1.sub_6 < 50) backlogs++;
+        if (key1.lab_1 < 50) backlogs++;
+        if (key1.lab_2 < 50) backlogs++;
+        return backlogs;
+    }
+    
+    static void addmarks() {
+        if (mar_loadstatus == 0) {
+            loadmarksLL();
+            mar_loadstatus = 1;
+        }
+
+        Marks1 m1 = new Marks1();
+
+        System.out.print("Enter Student ID: ");
+        m1.studentid = readWord();
+        System.out.print("Enter Semester: ");
+        m1.sem = readNumber();
+        System.out.print("Sub1 Marks: ");
+        m1.sub_1 = readNumber();
+        System.out.print("Sub2 Marks: ");
+        m1.sub_2 = readNumber();
+        System.out.print("Sub3 Marks: ");
+        m1.sub_3 = readNumber();
+        System.out.print("Sub4 Marks: ");
+        m1.sub_4 = readNumber();
+        System.out.print("Sub5 Marks: ");
+        m1.sub_5 = readNumber();
+        System.out.print("Sub6 Marks: ");
+        m1.sub_6 = readNumber();
+        System.out.print("Lab1 Marks: ");
+        m1.lab_1 = readNumber();
+        System.out.print("Lab2 Marks: ");
+        m1.lab_2 = readNumber();
+
+        // copy the data into the file (append mode)
+        try {
+            PrintWriter fp = new PrintWriter(new FileWriter("marks_details.txt", true));
+            fp.println(m1.studentid + " " + m1.sem + " " + m1.sub_1 + " " + m1.sub_2 + " "
+                    + m1.sub_3 + " " + m1.sub_4 + " " + m1.sub_5 + " " + m1.sub_6 + " "
+                    + m1.lab_1 + " " + m1.lab_2);
+            fp.close();
+        } catch (IOException e) {
+            System.out.println("Error while writing marks_details.txt: " + e.getMessage());
+        }
+
+        // add the node at the end of the marks list
+        appendmarks(m1);
+        System.out.println("Marks added.");
+    }
+    
+    static void displaymarks() {
+        if (mar_loadstatus == 0) {
+            loadmarksLL();
+            mar_loadstatus = 1;
+        }
+
+        Marks1 key1 = begin;
+        int found = 0;
+
+        System.out.println("----------DISPLAY MARKS DETAILS----------");
+        System.out.println("\t1. ID WISE");
+        System.out.println("\t2. SEM WISE");
+        System.out.print("ENTER YOUR CHOICE: ");
+        int choice = readNumber();
+
+        if (choice == 1) {
+            System.out.print("Enter student ID: ");
+            String studentid = readWord();
+            while (key1 != null) {
+                if (key1.studentid.equals(studentid)) {
+                    display_marks(key1);
+                    System.out.println("**No of Backlogs ID " + key1.studentid + " = "
+                            + countbacklogs(key1) + "**");
+                    System.out.println();
+                    found++;
+                }
+                key1 = key1.next2;
+            }
+        } else if (choice == 2) {
+            System.out.print("Enter semester: ");
+            int sem = readNumber();
+            while (key1 != null) {
+                if (key1.sem == sem) {
+                    display_marks(key1);
+                    System.out.println();
+                    found++;
+                }
+                key1 = key1.next2;
+            }
+        } else {
+            System.out.println("Invalid choice.");
+            return;
+        }
+
+        if (found == 0) {
+            System.out.println("No marks found.");
+        }
+        pressEnterToContinue();
+    }
+    
+    static void display_marks(Marks1 key1) {
+        System.out.println("ID: " + key1.studentid);
+        System.out.println("SEM: " + key1.sem);
+        System.out.println("SUB_1: " + key1.sub_1);
+        System.out.println("SUB_2: " + key1.sub_2);
+        System.out.println("SUB_3: " + key1.sub_3);
+        System.out.println("SUB_4: " + key1.sub_4);
+        System.out.println("SUB_5: " + key1.sub_5);
+        System.out.println("SUB_6: " + key1.sub_6);
+        System.out.println("LAB_1: " + key1.lab_1);
+        System.out.println("LAB_2: " + key1.lab_2);
+    }
+
 
     // =====================================================================
     // [DAY 3]              ADMIN — STAFF MANAGEMENT
