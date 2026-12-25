@@ -1225,17 +1225,261 @@ public class CollegeManagementSystem {
     // [DAY 3]              ADMIN — STAFF MANAGEMENT
     // =====================================================================
 
-    static void staffmanagement() { /* Day 3 */ }
-    static void addstaff() { /* Day 3 */ }
-    static void makesalpay() { /* Day 3 */ }
-    static void displaysalinfo() { /* Day 3 */ }
-    static void printsalaryheading() { /* Day 3 */ }
-    static void idretrieval() { /* Day 3 */ }
-    static void monthretrieval() { /* Day 3 */ }
-    static void displaystaffinfo() { /* Day 3 */ }
-    static void idinfo() { /* Day 3 */ }
-    static void desiginfo() { /* Day 3 */ }
+    static void staffmanagement() {
+        int choice;
+        do {
+            System.out.println();
+            System.out.println("----------STAFF MANAGEMENT----------");
+            System.out.println("\t1. Add Staff");
+            System.out.println("\t2. Make Salary Payment");
+            System.out.println("\t3. Display Staff Info");
+            System.out.println("\t4. Display Salary Info");
+            System.out.println("\t5. Exit");
+            System.out.print("Enter your choice: ");
+            choice = readNumber();
+            switch (choice) {
+                case 1:
+                    addstaff();
+                    break;
+                case 2:
+                    makesalpay();
+                    break;
+                case 3:
+                    displaystaffinfo();
+                    break;
+                case 4:
+                    displaysalinfo();
+                    break;
+                case 5:
+                    break;
+                default:
+                    System.out.println("Invalid choice. Please try again.");
+            }
+        } while (choice != 5);
+    }
+    
+    static void addstaff() {
+        System.out.print("Enter Name: ");
+        String name = readWord();
+        System.out.print("Enter Employee ID: ");
+        String empid = readWord();
+        System.out.print("Enter Branch: ");
+        String branch = readWord();
+        System.out.print("Enter Designation: ");
+        String designation = readWord();
+        System.out.print("Enter Salary: ");
+        int salary = readNumber();
 
+        try {
+            PrintWriter fp = new PrintWriter(new FileWriter("staff.txt", true));
+            fp.println(name + " " + empid + " " + branch + " " + designation + " " + salary);
+            fp.close();
+            System.out.println("Staff added.");
+        } catch (IOException e) {
+            System.out.println("Error while writing staff.txt: " + e.getMessage());
+        }
+        pressEnterToContinue();
+    }
+    
+    static void makesalpay() {
+        System.out.print("Enter Employee ID: ");
+        String empid = readWord();
+        System.out.print("Enter Month (mmm): ");
+        String month = readWord();
+        System.out.print("Enter Basic Salary: ");
+        int basicsal = readNumber();
+        System.out.print("Enter HRA: ");
+        int hra = readNumber();
+        System.out.print("Enter TA: ");
+        int ta = readNumber();
+        System.out.print("Enter PF: ");
+        int pf = readNumber();
+        System.out.print("Enter Loss of Pay: ");
+        int lop = readNumber();
+
+        int creditedsal = basicsal + hra + ta - pf - lop;
+
+        try {
+            PrintWriter fp = new PrintWriter(new FileWriter("salinfo.txt", true));
+            fp.println(empid + " " + month + " " + basicsal + " " + hra + " " + ta + " "
+                    + pf + " " + lop + " " + creditedsal);
+            fp.close();
+            System.out.println("Salary paid. Credited salary: " + creditedsal);
+        } catch (IOException e) {
+            System.out.println("Error while writing salinfo.txt: " + e.getMessage());
+        }
+        pressEnterToContinue();
+    }
+    
+    static void displaysalinfo() {
+        System.out.println("1. Id wise");
+        System.out.println("2. Month wise");
+        System.out.print("Enter your choice: ");
+        int choice = readNumber();
+        if (choice == 1) {
+            idretrieval();
+        } else if (choice == 2) {
+            monthretrieval();
+        } else {
+            System.out.println("Invalid choice.");
+        }
+    }
+    
+    static void printsalaryheading() {
+        System.out.println("EmpID  Month  Basic  HRA  TA  PF  LOP  Credited");
+    }
+    
+    static void idretrieval() {
+        try {
+            Scanner fp = new Scanner(new File("salinfo.txt"));
+            System.out.print("Enter Employee ID: ");
+            String enteredid = readWord();
+            int found = 0;
+
+            while (fp.hasNext()) {
+                String empid = fp.next();
+                String month = fp.next();
+                int basicsal = fp.nextInt();
+                int hra = fp.nextInt();
+                int ta = fp.nextInt();
+                int pf = fp.nextInt();
+                int lop = fp.nextInt();
+                int creditedsal = fp.nextInt();
+                if (empid.equals(enteredid)) {
+                    if (found == 0) {
+                        printsalaryheading();
+                    }
+                    System.out.println(empid + "  " + month + "  " + basicsal + "  " + hra + "  "
+                            + ta + "  " + pf + "  " + lop + "  " + creditedsal);
+                    found++;
+                }
+            }
+            fp.close();
+            if (found == 0) {
+                System.out.println("No salary payments found for this ID.");
+            }
+        } catch (FileNotFoundException e) {
+            System.out.println("No salary payments have been made yet.");
+            return;
+        }
+        pressEnterToContinue();
+    }
+    
+    static void monthretrieval() {
+        try {
+            Scanner fp = new Scanner(new File("salinfo.txt"));
+            int expense = 0;
+            System.out.print("Enter Month (mmm): ");
+            String enteredmonth = readWord();
+            int found = 0;
+
+            while (fp.hasNext()) {
+                String empid = fp.next();
+                String month = fp.next();
+                int basicsal = fp.nextInt();
+                int hra = fp.nextInt();
+                int ta = fp.nextInt();
+                int pf = fp.nextInt();
+                int lop = fp.nextInt();
+                int creditedsal = fp.nextInt();
+                if (month.equalsIgnoreCase(enteredmonth)) {
+                    if (found == 0) {
+                        printsalaryheading();
+                    }
+                    System.out.println(empid + "  " + month + "  " + basicsal + "  " + hra + "  "
+                            + ta + "  " + pf + "  " + lop + "  " + creditedsal);
+                    expense = expense + creditedsal;
+                    found++;
+                }
+            }
+            fp.close();
+            if (found == 0) {
+                System.out.println("No salary payments found for this month.");
+            } else {
+                System.out.println("Total expense of the month: " + expense);
+            }
+        } catch (FileNotFoundException e) {
+            System.out.println("No salary payments have been made yet.");
+            return;
+        }
+        pressEnterToContinue();
+    }
+    
+    static void displaystaffinfo() {
+        System.out.println("1. ID wise");
+        System.out.println("2. Designation wise");
+        System.out.print("Enter your choice: ");
+        int choice = readNumber();
+        if (choice == 1) {
+            idinfo();
+        } else if (choice == 2) {
+            desiginfo();
+        } else {
+            System.out.println("Invalid choice.");
+        }
+    }
+    
+    static void idinfo() {
+        try {
+            Scanner fp = new Scanner(new File("staff.txt"));
+            System.out.print("Enter Employee ID: ");
+            String enteredid = readWord();
+            int found = 0;
+
+            while (fp.hasNext()) {
+                String name = fp.next();
+                String empid = fp.next();
+                String branch = fp.next();
+                String designation = fp.next();
+                int salary = fp.nextInt();
+                if (empid.equals(enteredid)) {
+                    System.out.println("Name: " + name + "  ID: " + empid + "  Branch: " + branch
+                            + "  Designation: " + designation + "  Salary: " + salary);
+                    found++;
+                }
+            }
+            fp.close();
+            if (found == 0) {
+                System.out.println("No staff found with this ID.");
+            }
+        } catch (FileNotFoundException e) {
+            System.out.println("No staff have been added yet.");
+            return;
+        }
+        pressEnterToContinue();
+    }
+    
+    static void desiginfo() {
+        try {
+            Scanner fp = new Scanner(new File("staff.txt"));
+            System.out.print("Enter Employee Designation: ");
+            String entereddesignation = readWord();
+            int found = 0;
+
+            while (fp.hasNext()) {
+                String name = fp.next();
+                String empid = fp.next();
+                String branch = fp.next();
+                String designation = fp.next();
+                int salary = fp.nextInt();
+                if (designation.equalsIgnoreCase(entereddesignation)) {
+                    System.out.println("Name: " + name + "  ID: " + empid + "  Branch: " + branch
+                            + "  Designation: " + designation + "  Salary: " + salary);
+                    found++;
+                }
+            }
+            fp.close();
+            if (found == 0) {
+                System.out.println("No staff found with this designation.");
+            }
+        } catch (FileNotFoundException e) {
+            System.out.println("No staff have been added yet.");
+            return;
+        }
+        pressEnterToContinue();
+    }
+
+    
     // =====================================================================
     // [DAY 3]                     STUDENT MODULE
     // =====================================================================
