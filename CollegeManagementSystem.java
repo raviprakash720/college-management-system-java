@@ -1479,31 +1479,231 @@ public class CollegeManagementSystem {
         pressEnterToContinue();
     }
 
-    
+
     // =====================================================================
     // [DAY 3]                     STUDENT MODULE
     // =====================================================================
 
     static void studentlogin() {
-        System.out.println("[TODO Day 3: studentlogin]");
+        System.out.print("Enter ID: ");
+        String enteredid = readWord();
+        System.out.print("Enter password: ");
+        String enteredpassword = readWord();
+
+        try {
+            Scanner fp = new Scanner(new File("details.txt"));
+            while (fp.hasNext()) {
+                String name = fp.next();
+                String sid = fp.next();
+                String branch = fp.next();
+                String password = fp.next();
+                String cont = fp.next();
+                int year = fp.nextInt();
+                if (sid.equals(enteredid)) {
+                    fp.close();
+                    if (password.equals(enteredpassword)) {
+                        hellostudent(sid);
+                    } else {
+                        System.out.println("Incorrect password.");
+                    }
+                    return;
+                }
+            }
+            fp.close();
+            System.out.println("Student does not exist.");
+        } catch (FileNotFoundException e) {
+            System.out.println("Student does not exist.");
+        }
     }
 
-    static void hellostudent(String studentid) { /* Day 3 */ }
-    static void viewmymarks(String studentid) { /* Day 3 */ }
-    static void viewmypayments(String studentid) { /* Day 3 */ }
+
+    static void hellostudent(String studentid) {
+        int choice;
+        do {
+            System.out.println();
+            System.out.println("-------------Student Module-------------");
+            System.out.println("\t1. View Marks");
+            System.out.println("\t2. View Payments");
+            System.out.println("\t3. Exit");
+            System.out.print("Enter your choice: ");
+            choice = readNumber();
+            switch (choice) {
+                case 1:
+                    viewmymarks(studentid);
+                    break;
+                case 2:
+                    viewmypayments(studentid);
+                    break;
+                case 3:
+                    break;
+                default:
+                    System.out.println("Invalid choice. Please try again.");
+            }
+        } while (choice != 3);
+    }
+    
+
+    static void viewmymarks(String studentid) {
+        if (mar_loadstatus == 0) {
+            loadmarksLL();
+            mar_loadstatus = 1;
+        }
+
+        Marks1 mey = begin;
+        int found = 0;
+        while (mey != null) {
+            if (mey.studentid.equals(studentid)) {
+                System.out.println("Sem:" + mey.sem + " Sub1:" + mey.sub_1 + " Sub2:" + mey.sub_2
+                        + " Sub3:" + mey.sub_3 + " Sub4:" + mey.sub_4 + " Sub5:" + mey.sub_5
+                        + " Sub6:" + mey.sub_6 + " Lab1:" + mey.lab_1 + " Lab2:" + mey.lab_2);
+                System.out.println("**No of Backlogs ID " + studentid + " = " + countbacklogs(mey) + "**");
+                System.out.println();
+                found++;
+            }
+            mey = mey.next2;
+        }
+        if (found == 0) {
+            System.out.println("No marks entered.");
+        }
+        pressEnterToContinue();
+    }
+    
+    static void viewmypayments(String studentid) {
+        if (pay_loadstatus == 0) {
+            loadpaymentLL();
+            pay_loadstatus = 1;
+        }
+
+        Payment key = head;
+        int found = 0;
+        while (key != null) {
+            if (key.studentid.equals(studentid)) {
+                display_payment(key);
+                found++;
+            }
+            key = key.next1;
+        }
+        if (found == 0) {
+            System.out.println("No payments.");
+        }
+        pressEnterToContinue();
+    }
+
 
     // =====================================================================
     // [DAY 4]                      STAFF MODULE
     // =====================================================================
 
     static void stafflogin() {
-        System.out.println("[TODO Day 4: stafflogin]");
+        System.out.print("Enter ID: ");
+        String enteredid = readWord();
+        System.out.print("Enter Password: ");
+        String enteredpassword = readWord();
+
+        try {
+            Scanner fp = new Scanner(new File("staff.txt"));
+            while (fp.hasNext()) {
+                String ename = fp.next();
+                String empid = fp.next();
+                String ebranch = fp.next();
+                String edesig = fp.next();
+                int sal = fp.nextInt();
+                if (empid.equals(enteredid)) {
+                    fp.close();
+                    // the staff password is the same as the staff id
+                    if (enteredpassword.equals(empid)) {
+                        hellostaff(empid);
+                    } else {
+                        System.out.println("Incorrect password.");
+                    }
+                    return;
+                }
+            }
+            fp.close();
+            System.out.println("Staff does not exist.");
+        } catch (FileNotFoundException e) {
+            System.out.println("Staff does not exist.");
+        }
     }
 
-    static void hellostaff(String employeeid) { /* Day 4 */ }
-    static void viewmysal(String employeeid) { /* Day 4 */ }
-    static void viewmydetails(String employeeid) { /* Day 4 */ }
 
+    static void hellostaff(String employeeid) {
+        int choice;
+        do {
+            System.out.println();
+            System.out.println("----------HELLO STAFF----------");
+            System.out.println("\t1. View my Salary Payments");
+            System.out.println("\t2. View my details");
+            System.out.println("\t3. Exit");
+            System.out.print("Enter your choice: ");
+            choice = readNumber();
+            switch (choice) {
+                case 1:
+                    viewmysal(employeeid);
+                    break;
+                case 2:
+                    viewmydetails(employeeid);
+                    break;
+                case 3:
+                    break;
+                default:
+                    System.out.println("Invalid choice. Please try again.");
+            }
+        } while (choice != 3);
+    }
+    
+    static void viewmysal(String employeeid) {
+        int found = 0;
+        try {
+            Scanner fp = new Scanner(new File("salinfo.txt"));
+            while (fp.hasNext()) {
+                String emplid = fp.next();
+                String month = fp.next();
+                int basicsalary = fp.nextInt();
+                int hra = fp.nextInt();
+                int ta = fp.nextInt();
+                int pf = fp.nextInt();
+                int lossofpay = fp.nextInt();
+                int totalsalary = fp.nextInt();
+                if (emplid.equals(employeeid)) {
+                    System.out.println("Month: " + month + "  Basic: " + basicsalary + "  HRA: " + hra
+                            + "  TA: " + ta + "  PF: " + pf + "  Loss of Pay: " + lossofpay
+                            + "  Total: " + totalsalary);
+                    found++;
+                }
+            }
+            fp.close();
+        } catch (FileNotFoundException e) {
+            found = 0;
+        }
+        if (found == 0) {
+            System.out.println("No salary payments done.");
+        }
+        pressEnterToContinue();
+    }
+    
+    static void viewmydetails(String employeeid) {
+        try {
+            Scanner fp = new Scanner(new File("staff.txt"));
+            while (fp.hasNext()) {
+                String ename = fp.next();
+                String empid = fp.next();
+                String ebranch = fp.next();
+                String edesig = fp.next();
+                int sal = fp.nextInt();
+                if (empid.equals(employeeid)) {
+                    System.out.println("Name: " + ename + "  ID: " + empid + "  Branch: " + ebranch
+                            + "  Designation: " + edesig + "  Salary: " + sal);
+                }
+            }
+            fp.close();
+        } catch (FileNotFoundException e) {
+            System.out.println("Staff details not found.");
+        }
+        pressEnterToContinue();
+    }
+
+    
     // =====================================================================
     // [DAY 5]         POLISH, TEST HARNESS & SUBMISSION NOTES
     // =====================================================================
